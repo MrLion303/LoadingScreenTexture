@@ -1,9 +1,20 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
+
+apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -45,6 +56,13 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'loadingscreentexture.refmap.json'
+    config 'loadingscreentexture.mixins.json'
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -59,11 +77,11 @@ tasks.named('processResources', ProcessResources).configure {
     ]
     inputs.properties replaceProperties
 
-    // Empaqueta la imagen de respaldo de la raíz como textura vanilla.
-    // Los resource packs activos pueden sobrescribir este recurso.
+    // Mantiene la imagen en el namespace propio del mod para evitar que
+    // el recurso vanilla oculte el archivo incluido.
     from('texture') {
         include 'mojangstudios.png'
-        into 'assets/minecraft/textures/gui/title'
+        into 'assets/loadingscreentexture/textures/gui/title'
     }
 
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
@@ -79,7 +97,8 @@ tasks.named('jar', Jar).configure {
             'Specification-Version'   : '1',
             'Implementation-Title'    : project.name,
             'Implementation-Version'  : project.jar.archiveVersion,
-            'Implementation-Vendor'   : mod_authors
+            'Implementation-Vendor'   : mod_authors,
+            'MixinConfigs'             : 'loadingscreentexture.mixins.json'
         ])
     }
     finalizedBy 'reobfJar'
