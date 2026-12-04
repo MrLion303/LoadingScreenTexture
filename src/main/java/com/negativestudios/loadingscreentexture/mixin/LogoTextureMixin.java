@@ -55,7 +55,10 @@ public abstract class LogoTextureMixin extends SimpleTexture {
                     return new TextureImage(null, NativeImage.read(input));
                 }
             } catch (IOException | RuntimeException exception) {
-                return new TextureImage(exception);
+                return new TextureImage(new IOException(
+                    "No se pudo cargar mojangstudios.png desde el archivo del mod.",
+                    exception
+                ));
             }
         }
 
