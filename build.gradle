@@ -58,6 +58,14 @@ tasks.named('processResources', ProcessResources).configure {
         mod_description: mod_description
     ]
     inputs.properties replaceProperties
+
+    // Empaqueta la imagen de respaldo de la raíz como textura vanilla.
+    // Los resource packs activos pueden sobrescribir este recurso.
+    from('texture') {
+        include 'mojangstudios.png'
+        into 'assets/minecraft/textures/gui/title'
+    }
+
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
     }
